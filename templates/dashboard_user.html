@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Pengguna - E-Library</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">E-Library Anggota</a>
+            <span class="navbar-text text-white">Pinjam Aktif: <strong>{{ total_pinjam_aktif }} / 3 Buku</strong></span>
+            <a class="btn btn-danger btn-sm" href="{{ url_for('logout') }}">Keluar</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h4 class="mb-3 text-primary">📚 Katalog Buku Fiksi / Novel</h4>
+        <div class="row mb-4">
+            {% for b in fiksi %}
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-body">
+                        <h5>{{ b.judul }}</h5>
+                        <p class="text-muted small">Penulis: {{ b.penulis }}<br>Stok tersisa: {{ b.stok }}</p>
+                        <a href="{{ url_for('pinjam_buku', id=b.id) }}" class="btn btn-sm btn-primary w-100">Pinjam Buku</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-100"><p class="text-muted ps-3">Buku kategori fiksi sedang kosong.</p></div>
+            {% endfor %}
+        </div>
+
+        <h4 class="mb-3 text-secondary">📖 Katalog Buku Umum & Sains</h4>
+        <div class="row mb-4">
+            {% for b in nonfiksi %}
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5>{{ b.judul }}</h5>
+                        <p class="text-muted small">Penulis: {{ b.penulis }}<br>Stok tersisa: {{ b.stok }}</p>
+                        <a href="{{ url_for('pinjam_buku', id=b.id) }}" class="btn btn-sm btn-secondary w-100">Pinjam Buku</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-100"><p class="text-muted ps-3">Buku kategori umum sedang kosong.</p></div>
+            {% endfor %}
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card header bg-warning text-dark p-2"><h5>Buku Yang Sedang Anda Pinjam</h5></div>
+                <ul class="list-group">
+                    {% for p in pinjaman_aktif %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div><strong>{{ p.buku.judul }}</strong><br><small class="text-muted">Tenggat: {{ p.tanggal_tenggat.strftime('%Y-%m-%d') }}</small></div>
+                        <a href="{{ url_for('kembalikan_buku', id=p.id) }}" class="btn btn-sm btn-success">Kembalikan</a>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted">Anda belum meminjam buku apapun (Maksimal 3).</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card header bg-success text-white p-2"><h5>Riwayat Pengembalian Saya</h5></div>
+                <ul class="list-group">
+                    {% for r in riwayat_kembali %}
+                    <li class="list-group-item text-success small">
+                        ✓ Berhasil mengembalikan <strong>{{ r.buku.judul }}</strong> pada {{ r.tanggal_kembali.strftime('%Y-%m-%d') }}
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted small">Belum ada riwayat buku yang dikembalikan.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
